@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sistema de Chamados Técnicos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f3f4f6;
+      color: #1f2937;
+    }
+
+    header {
+      background: #111827;
+      color: white;
+      padding: 24px;
+      text-align: center;
+    }
+
+    main {
+      width: 95%;
+      max-width: 1100px;
+      margin: 24px auto;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h1, h2 {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    button {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-success {
+      background: #16a34a;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-secondary {
+      background: #6b7280;
+    }
+
+    .btn-secondary:hover {
+      background: #4b5563;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .stats-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .stats-card h3 {
+      margin: 0;
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    .stats-card p {
+      margin: 8px 0 0;
+      font-size: 28px;
+      font-weight: bold;
+      color: #111827;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .ticket {
+      border: 1px solid #e5e7eb;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      background: #fafafa;
+    }
+
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #e5e7eb;
+      margin-left: 4px;
+      margin-top: 4px;
+    }
+
+    .badge-alta {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-media {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-baixa {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-aberto {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-andamento {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .badge-resolvido {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .error {
+      color: #dc2626;
+    }
+
+    .success {
+      color: #16a34a;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr auto auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .summary {
+      margin-top: 12px;
+      padding: 10px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 1000px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .filters {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sistema de Chamados Técnicos</h1>
+    <p>Projeto HelpDesk com FastAPI, banco SQL e deploy preparado para Vercel</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Resumo geral</h2>
+
+      <div class="stats-grid">
+        <div class="stats-card">
+          <h3>Total de chamados</h3>
+          <p id="totalTickets">0</p>
+        </div>
+
+        <div class="stats-card">
+          <h3>Abertos</h3>
+          <p id="openTickets">0</p>
+        </div>
+
+        <div class="stats-card">
+          <h3>Em andamento</h3>
+          <p id="progressTickets">0</p>
+        </div>
+
+        <div class="stats-card">
+          <h3>Resolvidos</h3>
+          <p id="resolvedTickets">0</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stats-card">
+          <h3>Hardware</h3>
+          <p id="hardwareTickets">0</p>
+        </div>
+
+        <div class="stats-card">
+          <h3>Software</h3>
+          <p id="softwareTickets">0</p>
+        </div>
+
+        <div class="stats-card">
+          <h3>Rede</h3>
+          <p id="networkTickets">0</p>
+        </div>
+
+        <div class="stats-card">
+          <h3>Não atribuídos</h3>
+          <p id="unassignedTickets">0</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Abrir novo chamado</h2>
+
+      <form id="ticketForm">
+        <div class="form-grid">
+          <div>
+            <label for="title">Título</label>
+            <input id="title" type="text" placeholder="Ex: Computador não liga" required />
+          </div>
+
+          <div>
+            <label for="requester">Solicitante</label>
+            <input id="requester" type="text" placeholder="Ex: Kaynan" required />
+          </div>
+
+          <div>
+            <label for="category">Categoria</label>
+            <select id="category">
+              <option value="hardware">Hardware</option>
+              <option value="software">Software</option>
+              <option value="rede">Rede</option>
+              <option value="acesso">Acesso</option>
+              <option value="outros">Outros</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="priority">Prioridade</label>
+            <select id="priority">
+              <option value="baixa">Baixa</option>
+              <option value="media" selected>Média</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+
+          <div class="full-width">
+            <label for="assignedTo">Responsável técnico</label>
+            <input id="assignedTo" type="text" placeholder="Ex: Técnico de TI ou Não atribuído" value="Não atribuído" />
+          </div>
+
+          <div class="full-width">
+            <label for="description">Descrição</label>
+            <textarea id="description" placeholder="Descreva o problema..." required></textarea>
+          </div>
+        </div>
+
+        <button type="submit">Cadastrar chamado</button>
+      </form>
+
+      <p id="formMessage" class="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>Chamados cadastrados</h2>
+
+      <div class="filters">
+        <div>
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option value="">Todos</option>
+            <option value="aberto">Aberto</option>
+            <option value="em_andamento">Em andamento</option>
+            <option value="resolvido">Resolvido</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="priorityFilter">Prioridade</label>
+          <select id="priorityFilter">
+            <option value="">Todas</option>
+            <option value="baixa">Baixa</option>
+            <option value="media">Média</option>
+            <option value="alta">Alta</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="categoryFilter">Categoria</label>
+          <select id="categoryFilter">
+            <option value="">Todas</option>
+            <option value="hardware">Hardware</option>
+            <option value="software">Software</option>
+            <option value="rede">Rede</option>
+            <option value="acesso">Acesso</option>
+            <option value="outros">Outros</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="assignedToFilter">Responsável</label>
+          <input id="assignedToFilter" type="text" placeholder="Buscar responsável" />
+        </div>
+
+        <button onclick="loadTickets()">Aplicar</button>
+        <button class="btn-secondary" onclick="clearFilters()">Limpar</button>
+      </div>
+
+      <div id="ticketsSummary" class="summary">
+        Carregando resumo...
+      </div>
+
+      <div id="ticketsList" style="margin-top: 20px;"></div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "/api/tickets/";
+    const STATS_URL = "/api/tickets/stats";
+
+    const form = document.getElementById("ticketForm");
+    const formMessage = document.getElementById("formMessage");
+    const ticketsList = document.getElementById("ticketsList");
+    const ticketsSummary = document.getElementById("ticketsSummary");
+
+    const statusFilter = document.getElementById("statusFilter");
+    const priorityFilter = document.getElementById("priorityFilter");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const assignedToFilter = document.getElementById("assignedToFilter");
+
+    const totalTickets = document.getElementById("totalTickets");
+    const openTickets = document.getElementById("openTickets");
+    const progressTickets = document.getElementById("progressTickets");
+    const resolvedTickets = document.getElementById("resolvedTickets");
+    const hardwareTickets = document.getElementById("hardwareTickets");
+    const softwareTickets = document.getElementById("softwareTickets");
+    const networkTickets = document.getElementById("networkTickets");
+    const unassignedTickets = document.getElementById("unassignedTickets");
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const assignedToValue = document.getElementById("assignedTo").value.trim();
+
+      const ticket = {
+        title: document.getElementById("title").value,
+        description: document.getElementById("description").value,
+        requester: document.getElementById("requester").value,
+        category: document.getElementById("category").value,
+        assigned_to: assignedToValue || "Não atribuído",
+        priority: document.getElementById("priority").value
+      };
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(ticket)
+        });
+
+        if (!response.ok) {
+          throw new Error("Erro ao cadastrar chamado.");
+        }
+
+        form.reset();
+        document.getElementById("assignedTo").value = "Não atribuído";
+
+        formMessage.textContent = "Chamado cadastrado com sucesso!";
+        formMessage.className = "status success";
+
+        await loadStats();
+        await loadTickets();
+      } catch (error) {
+        formMessage.textContent = error.message;
+        formMessage.className = "status error";
+      }
+    });
+
+    statusFilter.addEventListener("change", loadTickets);
+    priorityFilter.addEventListener("change", loadTickets);
+    categoryFilter.addEventListener("change", loadTickets);
+
+    function buildTicketsUrl() {
+      const params = new URLSearchParams();
+
+      if (statusFilter.value) {
+        params.append("status", statusFilter.value);
+      }
+
+      if (priorityFilter.value) {
+        params.append("priority", priorityFilter.value);
+      }
+
+      if (categoryFilter.value) {
+        params.append("category", categoryFilter.value);
+      }
+
+      if (assignedToFilter.value.trim()) {
+        params.append("assigned_to", assignedToFilter.value.trim());
+      }
+
+      const queryString = params.toString();
+
+      if (queryString) {
+        return `${API_URL}?${queryString}`;
+      }
+
+      return API_URL;
+    }
+
+    async function loadStats() {
+      try {
+        const response = await fetch(STATS_URL);
+
+        if (!response.ok) {
+          throw new Error("Erro ao carregar estatísticas.");
+        }
+
+        const stats = await response.json();
+
+        totalTickets.textContent = stats.total;
+        openTickets.textContent = stats.abertos;
+        progressTickets.textContent = stats.em_andamento;
+        resolvedTickets.textContent = stats.resolvidos;
+        hardwareTickets.textContent = stats.hardware;
+        softwareTickets.textContent = stats.software;
+        networkTickets.textContent = stats.rede;
+        unassignedTickets.textContent = stats.nao_atribuidos;
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    async function loadTickets() {
+      ticketsList.innerHTML = "Carregando chamados...";
+      ticketsSummary.textContent = "Carregando resumo...";
+
+      try {
+        const response = await fetch(buildTicketsUrl());
+
+        if (!response.ok) {
+          throw new Error("Erro ao carregar chamados.");
+        }
+
+        const tickets = await response.json();
+
+        updateSummary(tickets);
+
+        if (tickets.length === 0) {
+          ticketsList.innerHTML = "<p>Nenhum chamado encontrado com os filtros selecionados.</p>";
+          return;
+        }
+
+        ticketsList.innerHTML = tickets.map(ticket => `
+          <div class="ticket">
+            <div class="ticket-header">
+              <h3>#${ticket.id} - ${ticket.title}</h3>
+              <div>
+                <span class="badge">Categoria: ${formatCategory(ticket.category)}</span>
+                <span class="badge ${getPriorityClass(ticket.priority)}">Prioridade: ${formatPriority(ticket.priority)}</span>
+                <span class="badge ${getStatusClass(ticket.status)}">Status: ${formatStatus(ticket.status)}</span>
+              </div>
+            </div>
+
+            <p>${ticket.description}</p>
+            <p><strong>Solicitante:</strong> ${ticket.requester}</p>
+            <p><strong>Responsável técnico:</strong> ${ticket.assigned_to}</p>
+            <p><strong>Criado em:</strong> ${new Date(ticket.created_at).toLocaleString("pt-BR")}</p>
+            <p><strong>Atualizado em:</strong> ${new Date(ticket.updated_at).toLocaleString("pt-BR")}</p>
+
+            <div class="actions">
+              <button onclick="updateStatus(${ticket.id}, 'em_andamento')">Em andamento</button>
+              <button class="btn-success" onclick="updateStatus(${ticket.id}, 'resolvido')">Resolver</button>
+              <button class="btn-danger" onclick="deleteTicket(${ticket.id})">Excluir</button>
+            </div>
+          </div>
+        `).join("");
+      } catch (error) {
+        ticketsSummary.textContent = "Não foi possível carregar o resumo.";
+        ticketsList.innerHTML = `<p class="error">${error.message}</p>`;
+      }
+    }
+
+    function updateSummary(tickets) {
+      const total = tickets.length;
+      const abertos = tickets.filter(ticket => ticket.status === "aberto").length;
+      const emAndamento = tickets.filter(ticket => ticket.status === "em_andamento").length;
+      const resolvidos = tickets.filter(ticket => ticket.status === "resolvido").length;
+
+      ticketsSummary.textContent =
+        `Total encontrado: ${total} | Abertos: ${abertos} | Em andamento: ${emAndamento} | Resolvidos: ${resolvidos}`;
+    }
+
+    async function updateStatus(id, status) {
+      try {
+        const response = await fetch(`${API_URL}${id}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ status })
+        });
+
+        if (!response.ok) {
+          throw new Error("Erro ao atualizar chamado.");
+        }
+
+        await loadStats();
+        await loadTickets();
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    async function deleteTicket(id) {
+      const confirmDelete = confirm("Tem certeza que deseja excluir este chamado?");
+
+      if (!confirmDelete) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_URL}${id}`, {
+          method: "DELETE"
+        });
+
+        if (!response.ok) {
+          throw new Error("Erro ao excluir chamado.");
+        }
+
+        await loadStats();
+        await loadTickets();
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    function clearFilters() {
+      statusFilter.value = "";
+      priorityFilter.value = "";
+      categoryFilter.value = "";
+      assignedToFilter.value = "";
+      loadTickets();
+    }
+
+    function formatStatus(status) {
+      const labels = {
+        aberto: "Aberto",
+        em_andamento: "Em andamento",
+        resolvido: "Resolvido"
+      };
+
+      return labels[status] || status;
+    }
+
+    function formatPriority(priority) {
+      const labels = {
+        baixa: "Baixa",
+        media: "Média",
+        alta: "Alta"
+      };
+
+      return labels[priority] || priority;
+    }
+
+    function formatCategory(category) {
+      const labels = {
+        hardware: "Hardware",
+        software: "Software",
+        rede: "Rede",
+        acesso: "Acesso",
+        outros: "Outros"
+      };
+
+      return labels[category] || category;
+    }
+
+    function getPriorityClass(priority) {
+      const classes = {
+        baixa: "badge-baixa",
+        media: "badge-media",
+        alta: "badge-alta"
+      };
+
+      return classes[priority] || "";
+    }
+
+    function getStatusClass(status) {
+      const classes = {
+        aberto: "badge-aberto",
+        em_andamento: "badge-andamento",
+        resolvido: "badge-resolvido"
+      };
+
+      return classes[status] || "";
+    }
+
+    loadStats();
+    loadTickets();
+  </script>
+</body>
+</html>
